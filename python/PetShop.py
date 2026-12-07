@@ -106,7 +106,7 @@ class Aplicativo:
 
         self.tipo_animal = ttk.Combobox(
             frame_cadastro,
-            values={"Cachorro", "Gato", "Coelho"},
+            values=["Cachorro", "Gato", "Coelho"],
             state="readonly",
             width=22
         )
@@ -122,7 +122,7 @@ class Aplicativo:
             fg="white"
         )
         botao_cadastrar.grid(
-            row=3, column=0, columnspam=2, pady=10
+            row=3, column=0, columnspan=2, pady=10
         )
 
         frame_lista = tk.LabelFrame(
@@ -137,7 +137,171 @@ class Aplicativo:
 
         self.lista = tk.Listbox(
             frame_lista,
-            
+            height=8,
+            font=("Arial", 11)
+        )
+        self.lista.pack(fill="both", expand=True)
+
+        self.lista.bind(
+            "<<ListBoxSelect>>",
+            self.mostrar_detalhes
         )
 
-        
+        self.informacoes = tk.Label(
+            janela,
+            text="selecione um animal para ver suas informacoes",
+            font=("Arial", 11),
+            bg="#eeeeee",
+            justify="left"
+        )
+        self.informacoes.pack(pady=10)
+
+        frame_acoes = tk.Frame(janela, bg="#eeeeee")
+        frame_acoes.pack(pady=10)
+
+        tk.Button(
+            frame_acoes,
+            text="alimentar",
+            command=self.alimentar,
+            bg="#2196f3",
+            fg="white",
+            width=12
+        ).pack(side="left", padx=5)
+
+        tk.Button(
+            frame_acoes,
+            text="emitir som",
+            command=self.emitir_som,
+            bg="#994a4a",
+            fg="white",
+            width=12
+        ).pack(side="left, padx=5")
+
+
+
+    def cadastrar(self):
+        nome = self.campo_nome.get()
+        idade = self.campo_idade.get()
+        tipo = self.campo_animal.get()
+
+        if nome.strip() == "" or idade.strip() == "":
+            messagebox.showwarning(
+                "atencao",
+                "preencha todos os campos"
+            )
+            return
+
+        try:
+            idade = int(idade)
+
+            if idade < 0:
+                raise ValueError
+
+
+        except ValueError:
+            messagebox.showerror(
+                "erro",
+                "digite uma idade valida"
+            )
+            return
+
+
+        if tipo == "Cachorro":
+            animal = Cachorro(nome, idade)
+
+        elif tipo == "Gato":
+            animal == Gato(nome, idade)
+
+        else:
+            animal == Coelho(nome, idade)
+
+
+        self.petshop.adicionar_animal(animal)
+
+        self.atualizar_lista()
+
+        self.campo_nome.delete(0, tk.END)
+        self.campo_idade.delete(0, tk.END)
+
+        messagebox.showinfo(
+            "sucesso",
+            f"{nome} foi cadastrado"
+        )
+
+
+    def atualizar_lista(self):
+
+        self.lista.delete(0, tk.END)
+
+        for animal in self.petshop.listar_animais():
+            self.lista.insert(
+                tk.END,
+                f"{animal.nome} - {type(animal).__nome__}"
+            )
+
+    def animal_selecionado(self):
+
+        selecao = self.lista.curselection()
+
+        if not selecao:
+            return None
+
+        indice = selecao[0]
+
+
+        return self.petshop.listar_animais()[indice]
+
+
+    def mostar_detalhes(self, evento):
+
+        animal = self.animal_selecionado()
+
+        if animal is not None:
+            self.informacoes.config(
+                text=animal.apresentar()
+            )
+
+    def alimentar(self):
+
+        animal = self.animal_selecionado()
+
+        if animal in None:
+            messagebox.showwarning(
+                "atencao",
+                "selecione um animal"
+            )
+            return
+
+        mensagem = animal.alimentar()
+
+        self.informacoes.config(
+            text=animal.apresentar()
+
+        )
+
+        messagebox.showinfo("alimentacao", mensagem)
+
+
+    def emitir_som(self):
+
+        animal = self.animal_selecionado()
+
+        if animal is None:
+            messagebox.showwarning(
+                "atencao",
+                "selecione um animal"
+            )
+            return
+
+        mensagem = animal.emitir_som()
+
+        messagebox.showinfo("som do animal", mensagem)
+
+
+        janela = tk.Tk ()
+
+
+        app = Aplicativo(janela)
+
+        janela.mainloop()      
+   
